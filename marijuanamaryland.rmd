@@ -1,0 +1,502 @@
+---
+title: "Maryland cannabis — data fact check"
+author: "David Landerman"
+publication: "Capital News Service"
+output: html_document
+---
+
+```{r 1-setup, message=FALSE, warning=FALSE}
+# Chunk 1: libraries and folders
+# Every input file lives in Input/; everything this file writes goes to Output/.
+library(tidyverse)
+library(janitor)
+library(readxl)
+library(lubridate)
+library(scales)
+
+```
+
+
+```{r}
+#Goals
+
+#Part 1: Graphs
+
+#Graphic 1: Medical Marijuana Sales Down, Recreational Sales Down
+
+#Graphic 2: Tax Revenue, one number per quarter
+
+#Graphic 3: Where the money goes
+
+#Graphic 4: Social Equity Measures
+
+#Part 2: List of Individual Factual Claims
+
+#FC1
+#Medical marijuana sales have declined from their $46.4 million peak in June 2023, the month before recreational sales were legalized, to $17.8 million as of the most recent figure from Oct. 2026. Revenue from recreational marijuana sales totaled $51.6 million in their first month and have since increased almost 72% to $88.6 million this October.
+  #Medical June 2023: $46.4 million
+  #Medical Oct 2026: $17.8 million
+  #Medical pct change
+  #Recreational July 2023: $51.6 million
+  #Recreational Oct 2026: $88.6 million
+  #Recreational % change
+
+#FC2
+#Total tax revenue collected $245 million
+
+#FC3
+#Peak patient total 164,000
+#Current Patient total 77,000
+#~164,000/2>77,000 with full numbers
+
+#FC4 
+#Medicinal Marijuana dispensaries got licensed the day of recreational
+
+```
+
+```{r}
+# Chunk 2: read in the MCA dashboard spreadsheet, one dataframe per sheet
+# Source: Maryland Cannabis Administration data dashboard,
+#   https://cannabis.maryland.gov/industry-licensees/data-dashboard
+#   Downloaded Nov. 16, 2026 as "MCA Dashboard Data Download - OCT 2026.xlsx" (data through Oct. 2026)
+#   Listed in Input/source_list.csv
+# The path is relative to this Rmd's folder (the project's main folder)
+# clean_names() makes every column name lowercase with underscores ("Sale Month" -> sale_month)
+
+mca_xlsx <- "Input/MCA Dashboard Data Download - OCT 2026.xlsx"
+
+excel_sheets(mca_xlsx)   # lists the 16 sheet names, to check against the lines below
+
+# sales
+market_sales_data             <- read_xlsx(mca_xlsx, sheet = "Market Sales Data") %>% clean_names()
+market_sales_summary_metrics  <- read_xlsx(mca_xlsx, sheet = "Market Sales Summary Metrics") %>% clean_names()
+volume_data                   <- read_xlsx(mca_xlsx, sheet = "Volume Data") %>% clean_names()
+dispensary_transactions       <- read_xlsx(mca_xlsx, sheet = "Dispensary Transactions") %>% clean_names()
+
+# patients, caregivers and certifying providers
+people_summary_metrics        <- read_xlsx(mca_xlsx, sheet = "People Summary Metrics") %>% clean_names()
+
+# inspections and licenses
+inspections                   <- read_xlsx(mca_xlsx, sheet = "Inspections") %>% clean_names()
+license_data                  <- read_xlsx(mca_xlsx, sheet = "License Data") %>% clean_names()
+license_data_summary_metrics  <- read_xlsx(mca_xlsx, sheet = "License Data Summary Metrics") %>% clean_names()
+social_equity_license_data    <- read_xlsx(mca_xlsx, sheet = "Social Equity License Data") %>% clean_names()
+social_equity_license_summary <- read_xlsx(mca_xlsx, sheet = "Social Equity License Summary") %>% clean_names()
+
+# dispensary locations
+dispensaries_address_data     <- read_xlsx(mca_xlsx, sheet = "Dispensaries Address Data") %>% clean_names()
+dispensaries_by_county        <- read_xlsx(mca_xlsx, sheet = "Dispensaries by County") %>% clean_names()
+
+# growing and weight
+plants_harvested              <- read_xlsx(mca_xlsx, sheet = "Plants Harvested") %>% clean_names()
+total_weight_sold             <- read_xlsx(mca_xlsx, sheet = "Total Weight Sold") %>% clean_names()
+total_weight_harvested        <- read_xlsx(mca_xlsx, sheet = "Total Weight Harvested") %>% clean_names()
+
+# MCA's notes on the data
+notes                         <- read_xlsx(mca_xlsx, sheet = "Notes") %>% clean_names()
+```
+```{r}
+#listing types of customers for categorization of recreational vs medicinal
+kinds_of_customers <- market_sales_data |>
+  group_by(sales_customer_type) |>
+  summarize(customer_types = n()) |>
+  arrange(desc(customer_types))
+
+```
+
+
+```{r}
+# Chunk 3: sort each sale into Medical or Recreational, make a real date for each month,
+# and total each market's sales by month (one row per month)
+# In Aug. 2025 the MCA renamed its customer types:
+#   Medical   -> Patient and Caregiver
+#   Adult-Use -> Consumer
+# So both the old and the new names have to be mapped.
+# The sheet stores the month as a word ("January") in a separate column from year,
+# so my() combines them into a date ("January 2023" -> 2023-01-01).
+# MCA Notes sheet: total_price does not include sales tax.
+
+market_sales_data <- market_sales_data |>
+  mutate(
+    market = case_when(
+      sales_customer_type %in% c("Medical", "Patient", "Caregiver") ~ "Medical",
+      sales_customer_type %in% c("Adult-Use", "Consumer")          ~ "Recreational",
+      TRUE ~ NA_character_    # anything else stays blank, so it shows up in the check below
+    ),
+    sale_month = my(paste(month, year))   # first day of each month, e.g. 2023-01-01
+  )
+
+# check: every customer type should land in Medical or Recreational, with no NA
+market_sales_data |>
+  count(sales_customer_type, market)
+
+# one row per month: add up total_price separately for medical and recreational sales
+monthly_sales <- market_sales_data |>
+  group_by(sale_month) |>
+  summarize(
+    medical      = sum(total_price[market == "Medical"]),
+    recreational = sum(total_price[market == "Recreational"])
+  )
+
+monthly_sales
+write_csv(monthly_sales, "Output/FCG1_monthly_sales.csv")
+```
+```{r}
+# Chunk 3B: Flourish export for graphic 1 (monthly sales, medical vs. recreational)
+# Same months as monthly_sales (chunk 3), plus text columns for the popup
+# (Flourish popups can't do math or build text themselves)
+
+med_peak  <- monthly_sales$medical[monthly_sales$sale_month == as_date("2023-06-01")]       # medical's peak month
+rec_first <- monthly_sales$recreational[monthly_sales$sale_month == as_date("2023-07-01")]  # first month of legal sales
+
+# arrow + percent as a small HTML snippet the popup colors, e.g. <span class="up">▲ 71.6%</span>
+arrow_pct <- function(pct) {
+  if_else(pct >= 0,
+          sprintf('<span class="up">▲ %.1f%%</span>', pct),
+          sprintf('<span class="dn">▼ %.1f%%</span>', abs(pct)))
+}
+
+monthly_sales_flourish <- monthly_sales |>
+  mutate(
+    legal              = sale_month >= as_date("2023-07-01"),   # recreational sales started July 2023
+    month_label        = format(sale_month, "%B %Y"),            # e.g. "October 2026"
+    medical_label      = sprintf("$%.1f million", medical / 1e6),
+    recreational_label = if_else(legal, sprintf("$%.1f million", recreational / 1e6), ""),  # blank = row hidden
+    med_pct            = 100 * (medical / med_peak - 1),
+    rec_pct            = 100 * (recreational / rec_first - 1),
+    med_change = case_when(
+      sale_month <  as_date("2023-06-01") ~ "",
+      sale_month == as_date("2023-06-01") ~ "Peak month",
+      TRUE ~ paste(arrow_pct(med_pct), "from June 2023 peak")
+    ),
+    rec_change = case_when(
+      !legal ~ "",
+      sale_month == as_date("2023-07-01") ~ "First month of legal sales",
+      TRUE ~ paste(arrow_pct(rec_pct), "since first month of legal sales")
+    )
+  ) |>
+  select(sale_month, Medical = medical, Recreational = recreational,
+         month_label, medical_label, recreational_label, med_change, rec_change)
+
+monthly_sales_flourish
+
+write_csv(monthly_sales_flourish, "Output/FCG1_monthly_sales_flourish.csv", na = "")
+```
+
+
+```{r}
+# Chunk 4: FC1 numbers
+
+#FC1
+#Medical marijuana sales have declined from their $46.4 million peak in June 2023, the month before recreational sales were legalized, to $17.8 million as of the most recent figure from Oct. 2026. Revenue from recreational marijuana sales totaled $51.6 million in their first month and have since increased almost 72% to $88.6 million this October.
+  #Medical June 2023: $46.4 million
+  #Medical Oct 2026: $17.8 million
+  #Medical pct change: "near 62%"
+  #Recreational July 2023: $51.6 million
+  #Recreational Oct 2026: $88.6 million
+  #Recreational % change "almost 72%"
+
+# pull each month's number out of monthly_sales
+med_june_2023 <- monthly_sales |> filter(sale_month == ymd("2023-06-01")) |> pull(medical)
+med_oct_2026  <- monthly_sales |> filter(sale_month == ymd("2026-10-01")) |> pull(medical)
+rec_july_2023 <- monthly_sales |> filter(sale_month == ymd("2023-07-01")) |> pull(recreational)
+rec_oct_2026  <- monthly_sales |> filter(sale_month == ymd("2026-10-01")) |> pull(recreational)
+
+# percent change = (new - old) / old * 100
+fc1 <- tibble(
+  claim = c("Medical June 2023", "Medical Oct 2026", "Medical % change",
+            "Recreational July 2023", "Recreational Oct 2026", "Recreational % change"),
+  value = c(med_june_2023, med_oct_2026, (med_oct_2026 - med_june_2023) / med_june_2023 * 100,
+            rec_july_2023, rec_oct_2026, (rec_oct_2026 - rec_july_2023) / rec_july_2023 * 100)
+)
+fc1
+
+
+```
+```{r}
+# Chunk 5: read in the Comptroller's quarterly cannabis reports (hand-checked)
+# Source: Comptroller of Maryland, "Maryland Quarterly Cannabis Update" reports, Q3 2023 - Q2 2026
+#   https://www.marylandcomptroller.gov/cannabis/tax-reports.html
+#   (Q3 and Q4 2023 from the Wayback Machine; URLs per report in the source_url column)
+#   PDFs in Input/maryland quarterly cannabis update/; each one is listed in Input/source_list.csv
+# One row per report: tax collected by region + the legalization allocations, as printed in each report
+# Numbers are used as printed; known problems in the reports are in the notes column.
+
+quarterly_update_xlsx <- "Input/maryland_quarterly_cannabis_update.xlsx"
+
+excel_sheets(quarterly_update_xlsx)   # sheet 1 is "maryland_quarterly_cannabis_upd" (Excel cuts names at 31 characters)
+
+maryland_quarterly_cannabis_update <- read_xlsx(quarterly_update_xlsx, sheet = "maryland_quarterly_cannabis_upd") %>% clean_names()
+```
+
+```{r}
+# Chunk 6: tax_graph = one row per quarter with just the columns the tax graphic needs
+tax_graph <- maryland_quarterly_cannabis_update |>
+  select(quarter, period_start, period_end, tax_rate, region_total)
+
+tax_graph
+
+write_csv(tax_graph, "Output/FCG2_tax_graph.csv")
+```
+
+```{r}
+# Chunk 6B: Flourish export for the tax graphic
+# Same rows as tax_graph (chunk 6), plus text columns for the popup and x-axis
+# (Flourish popups can't build text themselves)
+tax_graph_flourish <- tax_graph |>
+  mutate(
+    # "2023-Q3" -> "Q3 2023", which matches the x-axis tick list in Flourish
+    quarter        = paste0("Q", lubridate::quarter(period_start), " ", year(period_start)),
+    # the months the quarter covers, e.g. "July-September 2023"
+    months_label   = paste0(month(period_start, label = TRUE, abbr = FALSE), "-",
+                            month(period_end,   label = TRUE, abbr = FALSE), " ", year(period_end)),
+    # the quarter's tax in millions, e.g. "$12.2 million"
+    total_label    = sprintf("$%.1f million", region_total / 1e6),
+    # the tax rate, wrapped in <span> so Flourish keeps the % sign, e.g. "9%"
+    tax_rate_label = paste0("<span>", round(tax_rate * 100), "%</span>")
+  )
+
+tax_graph_flourish
+
+write_csv(tax_graph_flourish, "Output/FCG2_tax_graph_flourish.csv")
+```
+```{r}
+# Chunk 6C: Flourish export for the tax graphic's mobile copy (2M)
+# Same as tax_graph_flourish (chunk 6B), but the quarter labels are shortened
+# ("Q3 2023" -> "Q3 ’23") so they stack and fit under each bar on a phone
+tax_graph_flourish_mobile <- tax_graph_flourish |>
+  mutate(quarter = paste0("Q", lubridate::quarter(period_start), " \u2019", format(period_start, "%y")))
+
+tax_graph_flourish_mobile
+
+write_csv(tax_graph_flourish_mobile, "Output/FCG2M_tax_graph_flourish_mobile.csv")
+```
+
+
+
+```{r}
+# Chunk 7: allocation_totals = one row, each allocation summed across all 12 quarters (Q3 2023 - Q2 2026)
+# Source: Comptroller quarterly cannabis reports (maryland_quarterly_cannabis_update, chunk 5), numbers as printed
+# Some lines only appear in later reports (the 3% General Fund share starts Q3 2025, Social and Economic
+# Mobility starts Q1 2026), so earlier quarters are blank (NA); na.rm = TRUE skips those blanks.
+
+allocation_totals <- maryland_quarterly_cannabis_update |>
+  summarize(
+    across(
+      c(alloc_total_remitted,
+        alloc_general_fund_3pct_distribution,
+        alloc_maryland_cannabis_administration,
+        alloc_dept_social_economic_mobility,
+        alloc_community_reinvestment_repair_fund,
+        alloc_counties_and_municipalities,
+        alloc_cannabis_public_health_fund,
+        alloc_cannabis_business_assistance_fund,
+        alloc_net_to_general_fund),
+      \(x) sum(x, na.rm = TRUE)
+    )
+  )
+
+allocation_totals <- allocation_totals |>
+  mutate(
+    Labels = "Allocated",
+    # the 3% share (from Q3 2025) and the net remainder both go to the General Fund, so combine them
+    general_fund = alloc_net_to_general_fund + alloc_general_fund_3pct_distribution,
+    .before = 1
+  ) |>
+  select(-alloc_net_to_general_fund, -alloc_general_fund_3pct_distribution) |>   # drop the two now that they're combined
+  rename_with(\(name) str_remove(name, "^alloc_"))                                # alloc_total_remitted -> total_remitted
+
+allocation_totals
+
+write_csv(allocation_totals, "Output/FCG3_allocation_totals.csv")
+```
+```{r}
+# Chunk 8: treemap data = one row per fund, with its category, display name and popup note
+# Source: allocation_totals (chunk 7). total_remitted is left out because it's the sum of the others.
+# Note = popup text. A link at the end of a note is turned into a "Read More" link below.
+
+fund_lookup <- tribble(
+  ~source_column,                        ~category,                ~subcategory,                              ~Note,
+  "counties_and_municipalities",         "Other",                  "Counties and Municipalities",             NA,
+  "general_fund",                        "General Fund and Admin", "General Fund",                            "In addition to the money originally allocated to the general fund when recreational marijuana was legalized, in July 2025 the marijuana sales tax was raised from 9% to 12% of recreational marijuana purchases. This additional 3% goes directly to the general fund.",
+  "maryland_cannabis_administration",    "General Fund and Admin", "Maryland Cannabis Administration",        NA,
+  "dept_social_economic_mobility",       "General Fund and Admin", "Department of Social Economic Mobility",  NA,
+  "cannabis_public_health_fund",         "Other",                  "Cannabis Public Health Fund",             "The Cannabis Public Health Advisory Council was established to study the public health impact of adult-use cannabis legalization in Maryland. The Council is also charged with making public health recommendations in a number of areas https://health.maryland.gov/phpa/ohpetup/council/pages/default.aspx",
+  "community_reinvestment_repair_fund",  "Social Equity",          "Community Reinvestment Repair Fund",      "The Community Reinvestment and Repair Fund (CRRF) returns a share of Maryland's adult-use cannabis tax revenue to the communities most harmed by the enforcement of cannabis prohibition. https://economicmobility.maryland.gov/impact-opportunity/community-repair-and-reinvestment-fund",
+  "cannabis_business_assistance_fund",   "Social Equity",          "Cannabis Business Assistance Fund",       "CBAF provides grants and loans to small businesses — including small, minority-owned and small women-owned businesses — entering Maryland’s adult-use cannabis industry. https://commerce.maryland.gov/financial-incentives/grants/cannabis-business-assistance-fund-cbaf"
+)
+
+fund_amounts <- allocation_totals |>
+  select(-Labels, -total_remitted) |>
+  pivot_longer(everything(), names_to = "source_column", values_to = "amount")   # one row per fund
+
+allocation_treemap <- fund_lookup |>
+  left_join(fund_amounts, by = "source_column") |>                               # rows stay in the lookup's order
+  mutate(Note = str_replace(Note, "(https?://\\S+)", '<a href="\\1" target="_blank" rel="noopener">Read More</a>')) |>
+  select(category, subcategory, source_column, amount, Note)
+
+stopifnot(!anyNA(allocation_treemap$amount))   # stops here if a fund in the lookup has no amount
+
+allocation_treemap
+
+write_csv(allocation_treemap, "Output/FCG3_allocation_treemap.csv", na = "")
+```
+```{r}
+# Chunk 8B: Flourish export for the treemap's mobile version (3M, a Flourish Table)
+# One bold row per category with its subtotal, then that category's funds, biggest first.
+# Columns: Fund, Amount, Share (share of the total across all funds).
+# Flourish colors the category rows by row number, so they must stay on rows 1, 5 and 8.
+category_order <- c("General Fund and Admin", "Social Equity", "Other")
+grand_total    <- sum(allocation_treemap$amount)
+
+bold  <- function(x) paste0('<span style="font-weight:700">', x, '</span>')   # Flourish keeps this as bold text
+money <- function(x) sprintf("$%.1f million", x / 1e6)                         # e.g. "$101.8 million"
+share <- function(x) sprintf("%.1f%%", 100 * x / grand_total)                  # e.g. "41.6%"
+
+group_rows <- allocation_treemap |>
+  group_by(category) |>
+  summarise(subtotal = sum(amount), .groups = "drop") |>
+  transmute(category, row_type = 1, size = subtotal,
+            Fund = bold(category), Amount = bold(money(subtotal)), Share = bold(share(subtotal)))
+
+fund_rows <- allocation_treemap |>
+  transmute(category, row_type = 2, size = amount,
+            Fund = subcategory, Amount = money(amount), Share = share(amount))
+
+allocation_table_mobile <- bind_rows(group_rows, fund_rows) |>
+  arrange(factor(category, levels = category_order), row_type, desc(size), Fund) |>   # category row, then its funds
+  select(Fund, Amount, Share)
+
+stopifnot(which(str_detect(allocation_table_mobile$Fund, "font-weight")) == c(1, 5, 8))   # stops if the colored rows would move
+
+allocation_table_mobile
+
+write_csv(allocation_table_mobile, "Output/FCG3M_allocation_table_mobile.csv")
+```
+
+
+
+```{r}
+# Chunk 9 (FC3): certified patient counts, July 2021 - Oct. 2026, peak vs. most recent
+# Sources: MCA bi-weekly certified patient charts, 2021-2023 (hand-typed in certified patient totals.xlsx; Internet Archive links in source_list.csv)
+#          MCA dashboard, People Summary Metrics sheet (people_summary_metrics, chunk 2), monthly from Dec. 2023
+
+patient_charts <- read_xlsx("Input/certified patient totals.xlsx") %>% clean_names() |>
+  mutate(date = as_date(date)) |>                         # date-time -> plain date, to match the dashboard rows
+  select(date, patients = certified_patient_total) |>
+  mutate(source = "MCA bi-weekly chart")
+
+patient_dashboard <- people_summary_metrics |>
+  filter(metric_name == "Number of Patients") |>
+  mutate(date = as_date(month_year)) |>
+  select(date, patients = value) |>
+  filter(date > max(patient_charts$date)) |>             # Dec. 2023 is already in the charts (Dec. 15 = 140,891, same as the dashboard)
+  mutate(source = "MCA dashboard")
+
+patients <- bind_rows(patient_charts, patient_dashboard) |>   # one timeline, oldest first
+  arrange(date)
+
+patients_max    <- patients |> slice_max(patients, n = 1)   # the peak
+patients_recent <- patients |> slice_max(date, n = 1)       # the latest count
+
+patients_max
+patients_recent
+
+# FC3 check: is the latest count less than half the peak?
+patients_recent$patients < patients_max$patients / 2
+```
+
+
+```{r}
+# Chunk 10: monthly sales at social equity (SE) vs. non-SE dispensaries, Sept. 2025 - Oct. 2026
+# Source: MCA Public Information Act response (Dec. 4, 2026), Monthly Sales - SE_Non-SE - Summary.pdf
+# MCA only released months with at least 3 active SE dispensary licenses.
+
+se_sales <- read_csv("Input/email_from_mca_12.4.26/monthly_sales_se_non_se.csv", show_col_types = FALSE) %>% clean_names() |>
+  mutate(
+    month      = my(month_year),                 # "Sep-25" -> 2025-09-01 (first of the month, a date Flourish reads)
+    se         = parse_number(se) |> round(2),        # "$1,219,321.71" -> 1219321.71; round(2) keeps the PDF's cents and
+    non_se     = parse_number(non_se) |> round(2),    #   drops computer noise (98034346.41 was saving as 98034346.41000001)
+    total      = round(se + non_se, 2),           # same cents fix
+    se_pct     = se / total * 100,
+    non_se_pct = non_se / total * 100
+  ) |>
+  select(month, se, non_se, total, se_pct, non_se_pct)
+
+se_sales
+
+write_csv(se_sales, "Output/se_sales_monthly.csv")
+```
+```{r}
+# Chunk 11: Flourish line chart data (FCG4): SE share of sales by month, plus popup labels (rounded) and the exact dollars
+se_sales_flourish <- se_sales |>
+  mutate(
+    month_label     = format(month, "%B %Y"),                                                # "September 2025"
+    se_label        = label_dollar(scale = 1e-6, accuracy = 0.1, suffix = " million")(se),      # "$1.2 million"
+    non_se_label    = label_dollar(scale = 1e-6, accuracy = 0.1, suffix = " million")(non_se)  # "$92.4 million"
+  ) |>
+  select(month, se_pct, month_label, se_label, non_se_label, se, non_se)   # se / non_se = exact dollars, unrounded
+
+se_sales_flourish
+
+write_csv(se_sales_flourish, "Output/FCG4_se_sales_share.csv")
+```
+
+```{r}
+#FC4 Licensees that rolled right from the medicinal market to the recreational
+# Chunk 12 (FC4): medical dispensaries licensed in Maryland as of Jan. 31, 2022
+# Source: Maryland Medical Cannabis Commission "Licensed Dispensaries" PDF, via the Internet Archive:
+#   https://web.archive.org/web/20220211153415/https://mmcc.maryland.gov/Documents/2022_PDF_Files/Industry%20Directory/dispensary_lists20220131.pdf
+#   The CSV is that PDF as a spreadsheet; both are in Input/archived dispensary list/ and listed in Input/source_list.csv.
+# Every column is read as text, so license numbers like D-17-00001 stay exactly as written.
+
+mmcc_dispensaries_2022 <- read_csv("Input/archived dispensary list/mmcc_dispensaries_2022-01-31.csv",
+                                   col_types = cols(.default = "c")) %>% clean_names()
+
+mmcc_dispensaries_2022
+```
+```{r}
+# Chunk 13 (FC4): dispensary licenses that started July 1, 2023, the day recreational sales began
+# Needs chunk 2 (license_data, from the MCA dashboard's "License Data" sheet).
+
+# every dispensary license, counted by start date: July 1, 2023 should stand far above the rest
+license_data %>%
+  filter(registration_type == "Dispensary") %>%
+  count(license_start_date = as_date(license_start_date), sort = TRUE)
+
+dispensaries_licensed_7_1_2023 <- license_data %>%
+  filter(registration_type == "Dispensary",
+         as_date(license_start_date) == as_date("2023-07-01"))
+
+nrow(dispensaries_licensed_7_1_2023)
+```
+```{r}
+# Chunk 14 (FC4): which 2022 medical dispensaries got a July 1, 2023 license under the same business name?
+# Needs chunks 2, 12 and 13.
+# The new licenses have new numbers (DA-23-...), not the old ones (D-17-...), so we match by business name.
+
+# helper: uppercase, no punctuation, drop LLC / INC etc., so "Cannabus, LLC" and "CANNABUS LLC" compare equal
+clean_biz <- function(x) {
+  x |>
+    str_to_upper() |>
+    str_remove_all("[.,'’]") |>
+    str_replace_all("&", " AND ") |>
+    str_replace_all("[^A-Z0-9 ]", " ") |>
+    str_remove_all("\\b(LLC|LLL|INC|CORP|CO|COMPANY|THE|DBA)\\b") |>
+    str_squish()
+}
+
+fc4_same_name <- mmcc_dispensaries_2022 |>
+  mutate(name_key = clean_biz(business_name)) |>
+  inner_join(dispensaries_licensed_7_1_2023 |>
+               transmute(name_key = clean_biz(business_name),
+                         new_license_number = license_number,
+                         new_business_name  = business_name),
+             by = "name_key") |>
+  select(license_number, business_name, county, new_license_number, new_business_name)
+
+fc4_same_name
+
+n_distinct(fc4_same_name$license_number)   # 2022 dispensaries that got a July 1, 2023 license under the same name
+```
+

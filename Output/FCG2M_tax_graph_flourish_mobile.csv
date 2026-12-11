@@ -1,0 +1,13 @@
+quarter,period_start,period_end,tax_rate,region_total,months_label,total_label,tax_rate_label
+Q3 ’23,2023-07-01T00:00:00Z,2023-09-30T00:00:00Z,0.09,12158547,July-September 2023,$12.2 million,<span>9%</span>
+Q4 ’23,2023-10-01T00:00:00Z,2023-12-31T00:00:00Z,0.09,14576205,October-December 2023,$14.6 million,<span>9%</span>
+Q1 ’24,2024-01-01T00:00:00Z,2024-03-31T00:00:00Z,0.09,14671110,January-March 2024,$14.7 million,<span>9%</span>
+Q2 ’24,2024-04-01T00:00:00Z,2024-06-30T00:00:00Z,0.09,22357011,April-June 2024,$22.4 million,<span>9%</span>
+Q3 ’24,2024-07-01T00:00:00Z,2024-09-30T00:00:00Z,0.09,18292024,July-September 2024,$18.3 million,<span>9%</span>
+Q4 ’24,2024-10-01T00:00:00Z,2024-12-31T00:00:00Z,0.09,17614140,October-December 2024,$17.6 million,<span>9%</span>
+Q1 ’25,2025-01-01T00:00:00Z,2025-03-31T00:00:00Z,0.09,17510109,January-March 2025,$17.5 million,<span>9%</span>
+Q2 ’25,2025-04-01T00:00:00Z,2025-06-30T00:00:00Z,0.09,18371784,April-June 2025,$18.4 million,<span>9%</span>
+Q3 ’25,2025-07-01T00:00:00Z,2025-09-30T00:00:00Z,0.12,26876374,July-September 2025,$26.9 million,<span>12%</span>
+Q4 ’25,2025-10-01T00:00:00Z,2025-12-31T00:00:00Z,0.12,27638474,October-December 2025,$27.6 million,<span>12%</span>
+Q1 ’26,2026-01-01T00:00:00Z,2026-03-31T00:00:00Z,0.12,26196646,January-March 2026,$26.2 million,<span>12%</span>
+Q2 ’26,2026-04-01T00:00:00Z,2026-06-30T00:00:00Z,0.12,28685226,April-June 2026,$28.7 million,<span>12%</span>
