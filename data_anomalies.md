@@ -2,9 +2,9 @@
 
 Dec 10, 2026 · @David
 
-## Several anomalies were identified in the comptrollers reports on the allocation of the Marijuana tax revenue. These anomalies were brought to the attention of the State Comptroller’s office for correction or clarification. The comptrollers office responded with by citing the proper numbers and substantiating them with raw data available publicly on the open data portal.
+## Several anomalies were identified in the comptrollers reports on the allocation of the Marijuana tax revenue. These anomalies were brought to the attention of the State Comptroller’s office for correction or clarification. The comptrollers office responded by citing the proper numbers and substantiating them with raw data available publicly on the open data portal.
 
-## CNS reviewed the datasets on the open data portal and the only changes identified were the anomalous numbers except corrected. This supports the theory that the 3 anomalous values on the on the comptrollers reports/press releases were indeed errors.
+## CNS reviewed the datasets on the open data portal and the only changes identified were the corrected anomalous numbers. This supports the theory that the 3 anomalous values on the comptrollers reports/press releases were indeed errors.
 
 ## According to a statement from the comptrollers office, the press release and two reports are currently being updated with the correct figures. \
 \
