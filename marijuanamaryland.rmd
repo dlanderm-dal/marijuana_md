@@ -42,7 +42,7 @@ library(scales)
   #Recreational % change
 
 #FC2
-#Total tax revenue collected $245 million
+#Total tax revenue collected $274 million
 
 #FC3
 #Peak patient total 164,000
@@ -214,19 +214,42 @@ fc1
 
 ```
 ```{r}
-# Chunk 5: read in the Comptroller's quarterly cannabis reports (hand-checked)
-# Source: Comptroller of Maryland, "Maryland Quarterly Cannabis Update" reports, Q3 2023 - Q2 2026
-#   https://www.marylandcomptroller.gov/cannabis/tax-reports.html
-#   (Q3 and Q4 2023 from the Wayback Machine; URLs per report in the source_url column)
-#   PDFs in Input/maryland quarterly cannabis update/; each one is listed in Input/source_list.csv
-# One row per report: tax collected by region + the legalization allocations, as printed in each report
-# Numbers are used as printed; known problems in the reports are in the notes column.
+# Chunk 5: read in the Comptroller's quarterly cannabis reports, with three holes plugged from the Comptroller's open data
+
+#Three data inconsistencies were identified in the comptrollers quarterly reports, the comptrollers office was contacted and those numbers were corrected. The comptrollers office also referred CNS to the open data link which substantiated the comptrollers office's corrections. For a full write up of these inconsistencies see the GitHub repo's file titled Data_Anomalies.md
+
+# Sources:
+#   1. Main source: Comptroller of Maryland, "Maryland Quarterly Cannabis Update" reports, Q3 2023 - Q3 2026
+#        https://www.marylandcomptroller.gov/cannabis/tax-reports.html
+#        (Q3 and Q4 2023 from the Wayback Machine; URLs per report in the source_url column)
+#        PDFs in Input/maryland quarterly cannabis update/; each one is listed in Input/source_list.csv
+#   2. Used only to plug holes: Comptroller of Maryland open data, "Cannabis Tax" data set, FY2024 - FY2027
+#        https://www.marylandcomptroller.gov/reports/open-data/data-sets/cannabis-tax.html
+#        CSVs in Input/comptroller open data/; each one is listed in Input/source_list.csv
+#
+# The spreadsheet has three sheets:
+#   "maryland_quarterly_cannabis_upd" = one row per report, every number as printed (hand-checked).
+#       The three numbers known to be wrong are highlighted red and bold.
+#   "Corrected_maryland" = a copy of that sheet with those three numbers replaced from the open data,
+#       highlighted blue. Its corrected_column, corrected_url, corrected_local_path and cell_address columns
+#       say exactly where in the open data each replacement came from.
+#   "Data inconsistencies recheck" = hand arithmetic checks of the reports.
+#
+# The three corrections (why each one is wrong: data_anomalies.md):
+#   Q4 2025, Cannabis Business Assistance Fund: printed $626,267, open data $662,627
+#       (the other two 5% funds that quarter are $662,627)
+#   Q1 2026, net to distribute: printed $9,969,063, open data $6,839,803
+#       (the report's own fund amounts are figured from $6,839,803)
+#   Q3 2026, net to General Fund: printed $13,499,709, open data $6,187,226
+#       (the printed number also includes the 3% General Fund share, which has its own line)
+#
+# This chunk reads the corrected sheet.
 
 quarterly_update_xlsx <- "Input/maryland_quarterly_cannabis_update.xlsx"
 
-excel_sheets(quarterly_update_xlsx)   # sheet 1 is "maryland_quarterly_cannabis_upd" (Excel cuts names at 31 characters)
+excel_sheets(quarterly_update_xlsx)   # lists the three sheet names, to check against the line below
 
-maryland_quarterly_cannabis_update <- read_xlsx(quarterly_update_xlsx, sheet = "maryland_quarterly_cannabis_upd") %>% clean_names()
+maryland_quarterly_cannabis_update <- read_xlsx(quarterly_update_xlsx, sheet = "Corrected_maryland") %>% clean_names()
 ```
 
 ```{r}
@@ -271,11 +294,23 @@ tax_graph_flourish_mobile
 
 write_csv(tax_graph_flourish_mobile, "Output/FCG2M_tax_graph_flourish_mobile.csv")
 ```
+```{r}
+# Chunk 6D (FC2): total marijuana tax collected, from the first quarter of legal sales to the latest report
+# Source: tax_graph (chunk 6) = the quarterly totals in graphic 2
+fc2 <- tax_graph |>
+  summarize(
+    first_quarter = first(quarter),
+    last_quarter  = last(quarter),
+    quarters      = n(),
+    total_tax     = sum(region_total)
+  )
+fc2
+```
 
 
 
 ```{r}
-# Chunk 7: allocation_totals = one row, each allocation summed across all 12 quarters (Q3 2023 - Q2 2026)
+# Chunk 7: allocation_totals = one row, each allocation summed across all 13 quarters (Q3 2023 - Q3 2026)
 # Source: Comptroller quarterly cannabis reports (maryland_quarterly_cannabis_update, chunk 5), numbers as printed
 # Some lines only appear in later reports (the 3% General Fund share starts Q3 2025, Social and Economic
 # Mobility starts Q1 2026), so earlier quarters are blank (NA); na.rm = TRUE skips those blanks.

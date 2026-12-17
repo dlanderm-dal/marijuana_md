@@ -1,0 +1,53 @@
+Category,Type,Quarter Start Month,Quarter Start Year,Quarter End Month,Calendar Year,Fiscal Year,Amount
+Tax by Remittance Region: Central,Tax Remittance,July,2025,September,2025,2026,10796927.680000002
+Tax by Remittance Region: Central,Tax Remittance,October,2025,December,2025,2026,11467189.57
+Tax by Remittance Region: Central,Tax Remittance,January,2026,March,2026,2026,10693684.7
+Tax by Remittance Region: Central,Tax Remittance,April,2026,June,2026,2026,12188779.309999999
+Tax by Remittance Region: Capital,Tax Remittance,July,2025,September,2025,2026,6513869.879999999
+Tax by Remittance Region: Capital,Tax Remittance,October,2025,December,2025,2026,6631984.720000001
+Tax by Remittance Region: Capital,Tax Remittance,January,2026,March,2026,2026,6200392.84
+Tax by Remittance Region: Capital,Tax Remittance,April,2026,June,2026,2026,6337900.05
+Tax by Remittance Region: Eastern,Tax Remittance,July,2025,September,2025,2026,3618113.2700000005
+Tax by Remittance Region: Eastern,Tax Remittance,October,2025,December,2025,2026,3250010.8400000003
+Tax by Remittance Region: Eastern,Tax Remittance,January,2026,March,2026,2026,3079595.13
+Tax by Remittance Region: Eastern,Tax Remittance,April,2026,June,2026,2026,3429826.3199999994
+Tax by Remittance Region: Southern,Tax Remittance,July,2025,September,2025,2026,1597526.21
+Tax by Remittance Region: Southern,Tax Remittance,October,2025,December,2025,2026,1575443.6
+Tax by Remittance Region: Southern,Tax Remittance,January,2026,March,2026,2026,1545527.32
+Tax by Remittance Region: Southern,Tax Remittance,April,2026,June,2026,2026,1663988.14
+Tax by Remittance Region: Western,Tax Remittance,July,2025,September,2025,2026,4349936.68
+Tax by Remittance Region: Western,Tax Remittance,October,2025,December,2025,2026,4713845.62
+Tax by Remittance Region: Western,Tax Remittance,January,2026,March,2026,2026,4677446.02
+Tax by Remittance Region: Western,Tax Remittance,April,2026,June,2026,2026,5064732.08
+Total Cannabis Tax,Total,July,2025,September,2025,2026,26876373.720000003
+Total Cannabis Tax,Total,October,2025,December,2025,2026,27638474.35
+Total Cannabis Tax,Total,January,2026,March,2026,2026,26196646.009999998
+Total Cannabis Tax,Total,April,2026,June,2026,2026,28685225.9
+Less : General Fund,Allocation,July,2025,September,2025,2026,6719093.430000001
+Less : General Fund,Allocation,October,2025,December,2025,2026,6909618.587499999
+Less : General Fund,Allocation,January,2026,March,2026,2026,6549161.5024999995
+Less : General Fund,Allocation,April,2026,June,2026,2026,7171306.475
+Less: Maryland Cannabis Administration,Allocation,July,2025,September,2025,2026,10150520.000000002
+Less: Maryland Cannabis Administration,Allocation,October,2025,December,2025,2026,7476322.67
+Less: Maryland Cannabis Administration,Allocation,January,2026,March,2026,2026,7476322.670000003
+Less: Maryland Cannabis Administration,Allocation,April,2026,June,2026,2026,2663178.66
+Net to Distribute,Sub-Total,July,2025,September,2025,2026,10006760.290000001
+Net to Distribute,Sub-Total,October,2025,December,2025,2026,13252533.092500003
+Net to Distribute,Sub-Total,January,2026,March,2026,2026,6839802.8374999985
+Net to Distribute,Sub-Total,April,2026,June,2026,2026,16185060.764999997
+35% To Community Reinvestment and Repair Fund,Allocation,July,2025,September,2025,2026,3502366.1015000003
+35% To Community Reinvestment and Repair Fund,Allocation,October,2025,December,2025,2026,4638386.582374999
+35% To Community Reinvestment and Repair Fund,Allocation,January,2026,March,2026,2026,2393930.993124998
+35% To Community Reinvestment and Repair Fund,Allocation,April,2026,June,2026,2026,5664771.617749999
+5% To Counties and Municipalities,Allocation,July,2025,September,2025,2026,500338.01450000005
+5% To Counties and Municipalities,Allocation,October,2025,December,2025,2026,662626.654625
+5% To Counties and Municipalities,Allocation,January,2026,March,2026,2026,341990.14187499974
+5% To Counties and Municipalities,Allocation,April,2026,June,2026,2026,809253.08825
+5% To Cannabis Public Health Fund,Allocation,July,2025,September,2025,2026,500338.01450000005
+5% To Cannabis Public Health Fund,Allocation,October,2025,December,2025,2026,662626.654625
+5% To Cannabis Public Health Fund,Allocation,January,2026,March,2026,2026,341990.14187499974
+5% To Cannabis Public Health Fund,Allocation,April,2026,June,2026,2026,809253.08825
+5% To Cannabis Business Assistance Fund,Allocation,July,2025,September,2025,2026,500338.01450000005
+5% To Cannabis Business Assistance Fund,Allocation,October,2025,December,2025,2026,662626.654625
+5% To Cannabis Business Assistance Fund,Allocation,January,2026,March,2026,2026,341990.14187499974
+5% To Cannabis Business Assistance Fund,Allocation,April,2026,June,2026,2026,809253.08825
