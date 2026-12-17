@@ -6,7 +6,7 @@ Dec 10, 2026 · @David
 
 This github is aimed at ensuring reproducibility in the data claims made in this story
 
-- **Story:** [Medical marijuana sales take a hit as recreational sales rise](https://cnsmaryland.org) (Capital News Service, \[date TK\])
+- **Story:** [Medical marijuana sales take a hit as recreational sales rise](https://cnsmaryland.org/2026/12/17/medical-marijuana-sales-take-a-hit-as-recreational-sales-rise/) (Capital News Service, Dec. 17, 2026)
 - **Reporter and data analysis:** David Landerman
 
 ## Graphics
