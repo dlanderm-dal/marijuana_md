@@ -2,7 +2,11 @@
 
 Dec 10, 2026 · @David
 
-## Several anomalies were identified in the comptrollers reports on the allocation of the Marijuana tax revenue. As these anomalies were both minor and tangential to the article's findings, the Comptrollers office was not contacted for clarification. This report uses the numbers from the comptrollers reports as reported.\
+## Several anomalies were identified in the comptrollers reports on the allocation of the Marijuana tax revenue. These anomalies were brought to the attention of the State Comptroller’s office for correction or clarification. The comptrollers office responded with by citing the proper numbers and substantiating them with raw data available publicly on the open data portal.
+
+## CNS reviewed the datasets on the open data portal and the only changes identified were the anomalous numbers except corrected. This supports the theory that the 3 anomalous values on the on the comptrollers reports/press releases were indeed errors.
+
+## According to a statement from the comptrollers office, the press release and two reports are currently being updated with the correct figures. \
 \
 These anomalies pertain to the graphic detailing where Marijuana tax funds have been allocated to.
 
@@ -56,7 +60,6 @@ All the proceeding numbers are supposed to be percentages of this leftover numbe
 
 **Step 6: check that everything adds back up**
 
-- $6,549,162 + $7,476,323 + $5,331,359 + $2,393,931 + $341,990 + $341,990 + $341,990 + $3,419,901 = **$26,196,646**
 - That matches the money that came in.
 
 ```
@@ -80,6 +83,14 @@ If the funds had been allocated from the report's listed $9,969,063:
 
 Every fund amount the report prints matches $6,839,802, not $9,969,063. So the money was split correctly, and only the "net to distribute" line is wrong.
 
+From the Comptroller’s office: “The correct figure for the Q1 January to March 2026 “Net to Distribute” is $6,839,803 (or $6,839,802.84 to be exact).”
+
+**Where to find it in the Comptroller’s open data**
+
+- **File:** [FY2026 Cannabis Tax Summary](https://www.marylandcomptroller.gov/content/dam/mdcomp/md/open-data/cannabis/fy2026-cannabis-tax-summary.csv), Comptroller of Maryland open data
+- **On GitHub:** `Input/comptroller open data/03. fy2026-cannabis-tax-summary.csv`
+- **Cell:** H36 (row 36: “Net to Distribute”, Sub-Total, January to March 2026) = **$6,839,802.84**, which rounds to $6,839,803
+
 ## Problem 2: the press release and the report disagree by $1,000
 
 - Department of Social and Economic Mobility in the report: **$5,331,359**
@@ -101,6 +112,10 @@ Adding up everything the press release says went out:
 - $6,549,162 + $7,476,323 + $5,332,359 + $2,393,931 + $341,990 + $341,990 + $341,990 + $3,419,901 = **$26,197,646**
 - That's $1,000 more than came in ($26,196,646). So the press release's $5,332,359 doesn't fit its own numbers, and the report's $5,331,359 does.
 - Whether this press release's number was accurate or not, this reporting is based on the comptrollers reports.
+
+From the Comptroller’s office: “The correct figure for Q1 January to March 2026 for the Maryland Department of Social and Economic Mobility is $5,331,359.”
+
+This number was not listed in the open dataset for FY 2026
 
 ## PART 3:\
 Problem 3: a potential typo in the Q4 2025 report
@@ -127,4 +142,71 @@ It is unclear if this is an error however this article will use the reported num
     $36,360   missing from the report
 ```
 
-## 
+From the Comptroller’s office: “The correct figure for Q4 October to December 2025 for the Cannabis Business Assistance Fund is $662,627.”
+
+**Where to find it in the Comptroller’s open data**
+
+- **File:** [FY2026 Cannabis Tax Summary](https://www.marylandcomptroller.gov/content/dam/mdcomp/md/open-data/cannabis/fy2026-cannabis-tax-summary.csv), Comptroller of Maryland open data
+- **On GitHub:** `Input/comptroller open data/03. fy2026-cannabis-tax-summary.csv`
+- **Cell:** H51 (row 51: “5% To Cannabis Business Assistance Fund”, Allocation, October to December 2025) = **$662,626.65**, which rounds to $662,627
+
+## PART 4:\
+Problem 4: Net to General Fund in the Q3 2026 report
+
+- **The report:** [Maryland Quarterly Cannabis Update Q3 2026](https://www.marylandcomptroller.gov/content/dam/mdcomp/md/cannabis/reports/cannabis-update-q3-2026.pdf), Comptroller of Maryland, dated 12/2026
+
+Cannabis tax collected, July to September 2026: **$29,249,933**
+
+Split up, as printed in the report:
+
+- 3% General Fund distribution: $29,249,933 × 1/4 = **$7,312,483** (the number listed in the report)
+- Maryland Cannabis Administration: **$7,334,547** (the number listed in the report)
+- Department of Social and Economic Mobility: **$2,228,451** (the number listed in the report)
+- Net to distribute: $29,249,933 − $7,312,483 − $7,334,547 − $2,228,451 = **$12,374,452** (the number listed in the report)
+- Community Reinvestment and Repair Fund, 35%: $12,374,452 × 0.35 = **$4,331,058** (the number listed in the report)
+- Comptroller Administration Cost: **$0** (the number listed in the report)
+- Counties and municipalities, 5%: $12,374,452 × 0.05 = **$618,723** (the number listed in the report)
+- Cannabis Public Health Fund, 5%: $12,374,452 × 0.05 = **$618,723** (the number listed in the report)
+- Cannabis Business Assistance Fund, 5%: $12,374,452 × 0.05 = **$618,723** (the number listed in the report)
+- The rest back to the General Fund, 50%: $12,374,452 × 0.50 = **$6,187,226** (the report instead lists **$13,499,709**)
+
+The listed $13,499,709 is the 50% share plus the 3% share, which the report already lists on its own line:
+
+```
+   $6,187,226   the rest back to the General Fund (50%)
++  $7,312,483   3% General Fund distribution
+-------------
+  $13,499,709   what the report lists
+```
+
+Adding up everything the report lists:
+
+```
+   $7,312,483   3% General Fund distribution
+   $7,334,547   Maryland Cannabis Administration
+   $2,228,451   Social and Economic Mobility
+   $4,331,058   Community Reinvestment and Repair Fund
+           $0   Comptroller Administration Cost
+     $618,723   Counties and municipalities
+     $618,723   Cannabis Public Health Fund
+     $618,723   Cannabis Business Assistance Fund
++ $13,499,709   Net to General Fund, as listed
+-------------
+  $36,562,417   $7,312,484 more than came in ($29,249,933)
+```
+
+With $6,187,226 on the last line instead, the lines add up to $29,249,934, $1 over from rounding.
+
+This reflects a change in how the last number is calculated. In previous reports the “net to general fund” line was the leftover from the money to be distributed after the other percentages were removed. The 3% (or 1/4 of the 12% tax revenue) off the top was listed on its own line; in this report it is listed on its own line and also added into the “net to general fund” line. The Comptroller’s open data for this quarter still uses the earlier calculation: $6,187,225.93, the 50% share alone
+
+**Where to find it in the Comptroller’s open data**
+
+- **File:** [FY2027 Cannabis Tax Summary](https://www.marylandcomptroller.gov/content/dam/mdcomp/md/open-data/cannabis/fy2027-cannabis-tax-summary.csv), Comptroller of Maryland open data
+- **On GitHub:** `Input/comptroller open data/04. fy2027-cannabis-tax-summary.csv`
+- **Cell:** H16 (row 16: “Net to General Fund”, Allocation, July to September 2026) = **$6,187,225.93**, which rounds to $6,187,226
+
+These numbers were published after the Comptroller’s office was contacted. Given the Comptroller’s office identified the open data sheets as “the actual data sets on the cannabis tax” this number was assumed to be an inconsistency and the open data set number was used.
+
+## How these anomalies are handled in the repo:
+
+The numbers from the comptroller reports are input into [maryland_quarterly_cannabis_update.xlsx](https://github.com/dlanderm-dal/marijuana_md/blob/main/Input/maryland_quarterly_cannabis_update.xlsx). The anomalous numbers were highlighted in red, then corrected on a separate sheet within the xlsx, Corrected_maryland, and highlighted in blue. This sheet was what was brought into the R code.
